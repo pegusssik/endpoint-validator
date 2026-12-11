@@ -13,12 +13,12 @@ impl std::error::Error for ValidationError {}
 impl std::fmt::Display for ValidationError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Empty => write!(f, "пустой ввод"),
-            Self::ReadIO(err) => write!(f, "проблема чтения ввода: {}", err),
+            Self::Empty => write!(f, "empty input"),
+            Self::ReadIO(err) => write!(f, "issue with read input: {}", err),
             Self::IpPortParseErr(err) => {
-                write!(f, "проблема парсинга ip и порта {}", err)
+                write!(f, "issue with parsing IP and port {}", err)
             }
-            Self::ZeroPort => write!(f, "нулевой порт"),
+            Self::ZeroPort => write!(f, "zero port"),
         }
     }
 }
