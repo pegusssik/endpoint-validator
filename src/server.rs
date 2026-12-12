@@ -1,8 +1,12 @@
 use crate::validation::validate;
 use std::io::{self, BufRead, BufReader, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::thread::spawn;
+use std::time::Duration;
 
 fn handle_client(mut stream: TcpStream) -> io::Result<()> {
+    stream.set_read_timeout(Some(Duration::from_secs(30)))?;
+    stream.set_write_timeout(Some(Duration::from_secs(30)))?;
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut line = String::new();
     loop {
@@ -30,9 +34,11 @@ pub fn run_server(bind_addr: SocketAddr) -> io::Result<()> {
     for stream in listener.incoming() {
         match stream {
             Ok(stream) => {
-                if let Err(err) = handle_client(stream) {
-                    eprintln!("{}", err);
-                }
+                let _handle = spawn(move || {
+                    if let Err(err) = handle_client(stream) {
+                        eprintln!("{}", err);
+                    }
+                });
             }
             Err(err) => eprintln!("{}", err),
         }
